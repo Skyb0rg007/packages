@@ -133,7 +133,11 @@ python3Packages.buildPythonPackage (finalAttrs: {
     wrapQtApp $out/bin/blueferry-qt
   '';
 
-  passthru.updateScript = nix-update-script { };
+  passthru.updateScript = nix-update-script {
+    extraArgs = [
+      "--version-regex=^v([0-9.]+)$"
+    ];
+  };
 
   meta = {
     description = "iPhone iMessage/SMS and notifications bridge to Linux over Bluetooth";
