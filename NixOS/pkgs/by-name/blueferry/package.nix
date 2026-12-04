@@ -15,7 +15,6 @@
 python3Packages.buildPythonPackage (finalAttrs: {
   pname = "blueferry";
   version = "0.9.1";
-  __structuredAttrs = true;
   pyproject = true;
 
   src = fetchFromGitHub {
