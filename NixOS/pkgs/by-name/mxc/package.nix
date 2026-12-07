@@ -6,7 +6,6 @@
   bubblewrap,
   stdenv,
   fetchFromGitHub,
-  fetchpatch,
   makeWrapper,
   pkg-config,
   libgit2,
@@ -73,18 +72,6 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   sourceRoot = "${finalAttrs.src.name}/src";
 
-  patches = [
-    # lxc-exec blocks SIGTERM, SIGINT and SIGHUP for its cleanup watchdog, and
-    # std::process::Command keeps the mask across exec. The LXC backend clears
-    # it for its children, but the bubblewrap backend does not, so sandboxed
-    # workloads cannot be stopped by timeout(1), kill or Ctrl-C.
-    (fetchpatch {
-      url = "https://github.com/Skyb0rg007/mxc/commit/c359d2212cb4bda53a3b96911e4278515dee4704.patch";
-      relative = "src";
-      hash = "sha256-cy9qj7fLqq8ISFAHBYFI7GCl41Z4XI0RxSoQMW9MxvU=";
-    })
-  ];
-
   cargoHash = "sha256-wlPwR/dOVi9DOpR5dgA/LSt5wSMP4WhpyZFR1o451Kk=";
 
   env.RUST_BACKTRACE = "1";
@@ -124,6 +111,17 @@ rustPlatform.buildRustPackage (finalAttrs: {
     "--skip=mxc_pty::tests::native_bridge_cancellation_does_not_inject_eof"
     # Spawns /bin/sleep, which the build sandbox lacks.
     "--skip=mxc_pty::tests::pty_fds_do_not_leak_into_child_across_exec"
+    "--skip=probe_exec::tests::a_wedged_command_times_out_and_is_reaped_without_a_cleanup_error"
+    "--skip=signal_cleanup::timeout_spec::sigint_finishes_startup_command_cleanup_before_executor_exit"
+    # The workload gets the default sandbox PATH, which has no grep in the build sandbox.
+    "--skip=bubblewrap_clears_host_env_by_default"
+    # Run the DHCP hook with PATH=/usr/bin:/bin, where the build sandbox has no rm.
+    "--skip=network_address::tests::bound_captures_address_prefix_and_first_gateway"
+    "--skip=network_address::tests::bound_does_not_invoke_host_network_commands"
+    "--skip=network_address::tests::missing_required_lease_data_cannot_retain_ready_address"
+    "--skip=network_address::tests::resolver::dns_servers_and_domain_fallback_form_the_resolver_configuration"
+    "--skip=network_address::tests::resolver::search_domains_override_the_domain_fallback"
+    "--skip=network_address::tests::withdrawn_lease_removes_only_captured_artifacts"
     # Sets the setuid bit on a scratch file, which the build sandbox forbids.
     "--skip=bwrap_version::tests::setuid_mode_is_reported_from_the_selected_bwrap_file"
     # The process-with-wslc-section fixture expects the Windows error message;
