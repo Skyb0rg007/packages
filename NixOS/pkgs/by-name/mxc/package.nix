@@ -61,14 +61,14 @@ let
 in
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "mxc";
-  version = "1.1.0";
+  version = "1.2.0";
   __structuredAttrs = true;
 
   src = fetchFromGitHub {
     owner = "microsoft";
     repo = "mxc";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-74e6KZTaErXycDIB5LxQduNvLhv1ULHlHmjmEW7sNmk=";
+    hash = "sha256-rTG3eiuVVaIzNFnWsS6rcjOERd5nILiHb63ffiOeNwA=";
   };
 
   sourceRoot = "${finalAttrs.src.name}/src";
@@ -85,7 +85,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     })
   ];
 
-  cargoHash = "sha256-yuF5Dn0JnB+gt8mU8lI1exURMImexGNoKgg2zD+tJJc=";
+  cargoHash = "sha256-wlPwR/dOVi9DOpR5dgA/LSt5wSMP4WhpyZFR1o451Kk=";
 
   env.RUST_BACKTRACE = "1";
 
