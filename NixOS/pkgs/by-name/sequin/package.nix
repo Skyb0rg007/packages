@@ -8,6 +8,7 @@
   mold,
   pkg-config,
   wrapGAppsHook4,
+  aws-lc,
   gtk4,
   libadwaita,
   nettle,
@@ -44,6 +45,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     pkg-config
   ];
   buildInputs = [
+    aws-lc
     gtk4
     libadwaita
     nettle
