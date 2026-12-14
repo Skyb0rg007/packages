@@ -29,7 +29,7 @@ let
 in
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "rsbinder-tools";
-  version = "0.13.0";
+  version = "0.14.0";
   __structuredAttrs = true;
 
   outputs = [
@@ -41,10 +41,10 @@ rustPlatform.buildRustPackage (finalAttrs: {
     owner = "hiking90";
     repo = "rsbinder";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-WrtWS/lbaR5TtWfiq8uJyn4CvDzVlkF70fYfRHd938Q=";
+    hash = "sha256-u/io8fX+GFki5gV6cltKkbFZtCuU2uZu/UqDIhk+js8=";
   };
 
-  cargoHash = "sha256-GTpZWDlJOGThs9oSNamdQzczED71IQDzaYTue9nmQ/k=";
+  cargoHash = "sha256-Zoy+dVb/+V9ls86dQx8ug0XCims7lZ2n1SaXVz1TAm0=";
 
   cargoBuildFlags = [
     "--package=rsbinder-tools"
