@@ -14,6 +14,7 @@
   nettle,
   openssl,
   pcsclite,
+  pipewire,
   sqlite,
   wayland,
   libxkbcommon,
@@ -52,6 +53,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
     nettle
     openssl
     pcsclite
+    # The camera, through the camera portal
+    pipewire
     sqlite
   ];
   # dlopen()ed: Slint's Skia renderer tries a wgpu (Vulkan) surface first.
