@@ -4,7 +4,6 @@
   fetchFromGitHub,
   fetchurl,
   linkFarm,
-  nix-update-script,
   bison,
   cargo,
   cmake,
