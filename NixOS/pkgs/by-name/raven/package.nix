@@ -73,8 +73,8 @@ let
 
   # Pinned SQLite amalgamation winsqlite3.dll is built from (scripts/provision-sqlite.py)
   sqliteAmalgamation = fetchurl {
-    url = "https://www.sqlite.org/2026/sqlite-amalgamation-3540100.zip";
-    hash = "sha256-CpyONDUtrUYAaqgoNtU4O/+dxryc5aYFU8Baow5q0fk=";
+    url = "https://www.sqlite.org/2026/sqlite-amalgamation-3550000.zip";
+    hash = "sha256-w0CGJhWUIOMJb/eIJWSHh+uS4+ElDsuuHqCWz+sf14I=";
   };
 
   # Code signing roots installer signatures are checked against (scripts/provision-roots.py)
