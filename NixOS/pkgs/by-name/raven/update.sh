@@ -61,13 +61,13 @@ installer = []
 for key, call in zip(upstream.keys, upstream.values):
     name = ast.literal_eval(key)
     release = {kw.arg: ast.literal_eval(kw.value) for kw in call.keywords}
-    url = release["urls"][0].format(version=release["version"])
-    # The name provision-installer.py looks for in its output directory
-    installer.append({
-        "name": f"{name}-{release['version']}-source.tar.{url.rsplit('.', 1)[1]}",
-        "url": url,
-        "hash": sri(release["sha256"]),
-    })
+    urls = [url.format(version=release["version"]) for url in release["urls"]]
+    # The name provision-installer.py looks for in its output directory, from its first address
+    name = f"{name}-{release['version']}-source.tar.{urls[0].rsplit('.', 1)[1]}"
+    # fetchurl takes the first address that answers, unchecked, and zlib.net answers GitHub's runners with a page in place of the
+    # archive, so GitHub's copies go first
+    urls.sort(key=lambda url: not url.startswith("https://github.com/"))
+    installer.append({"name": name, "urls": urls, "hash": sri(release["sha256"])})
 
 # sqlite.org publishes SHA3-256 hashes only, so the archive is downloaded to learn its SHA-256
 sqlite_vars = assignments(src / "scripts/provision-sqlite.py")
