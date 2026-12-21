@@ -1,7 +1,6 @@
 {
   lib,
   fetchFromGitHub,
-  fetchpatch2,
   stdenv,
   meson,
   ninja,
@@ -26,17 +25,6 @@ stdenv.mkDerivation (finalAttrs: {
     rev = "bec290f2cb8814906e82c8a7dc35da095d3c7a76";
     hash = "sha256-jQ9jpH5U2RH8iJTM8tjWwS2FTWRqc4oeNm9fWlF/Fsw=";
   };
-
-  patches = [
-    # ptybroker: continue forwarding when session ends with unread input
-    # "PTY forwarding failed: Broken pipe" (and lost output) when a short command
-    # exits while terminal input is still in flight
-    (fetchpatch2 {
-      name = "ptybroker-continue-forwarding.patch";
-      url = "https://github.com/thkukuk/exec0/commit/bea825d140e752d50a43a1af05b7586d6aa445f3.patch?full_index=true";
-      hash = "sha256-8KMLtRQy71I2vTMEq9k5nzPTPN5QgP8NSfljoweV548=";
-    })
-  ];
 
   # Install the exec0 binary
   postPatch = ''
