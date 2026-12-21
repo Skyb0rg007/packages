@@ -8,6 +8,7 @@
   mold,
   pkg-config,
   wrapGAppsHook4,
+  writableTmpDirAsHomeHook,
   aws-lc,
   gtk4,
   libadwaita,
@@ -57,6 +58,9 @@ rustPlatform.buildRustPackage (finalAttrs: {
     pipewire
     sqlite
   ];
+  # index::test_index creates its database under $HOME
+  nativeCheckInputs = [ writableTmpDirAsHomeHook ];
+
   # dlopen()ed: Slint's Skia renderer tries a wgpu (Vulkan) surface first.
   runtimeDependencies = [
     libxkbcommon
