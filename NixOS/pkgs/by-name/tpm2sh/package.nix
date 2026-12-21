@@ -36,7 +36,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   ];
 
   postInstall = ''
-    installManPage crates/sh/tpm2sh.1
+    installManPage man/man1/tpm2sh.1
   '';
 
   nativeInstallCheckInputs = [ versionCheckHook ];
