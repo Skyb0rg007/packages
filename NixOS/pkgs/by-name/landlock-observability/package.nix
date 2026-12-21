@@ -41,8 +41,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
     zlib
   ];
 
-  cargoBuildFlags = [ "--package=lltop" ];
-  cargoTestFlags = [ "--package=lltop" ];
+  cargoBuildFlags = [ "--package=landlock-top" ];
+  cargoTestFlags = [ "--package=landlock-top" ];
 
   passthru.updateScript = nix-update-script { extraArgs = [ "--version=branch" ]; };
 
@@ -58,7 +58,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
         ])
         gpl2Only
       ];
-    mainProgram = "lltop";
+    mainProgram = "landlock-top";
     maintainers = [ lib.maintainers.skyesoss ];
     platforms = lib.platforms.linux;
     badPlatforms = [ "aarch64-linux" ];
