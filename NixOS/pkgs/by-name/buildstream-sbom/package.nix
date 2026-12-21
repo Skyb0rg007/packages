@@ -23,6 +23,7 @@ python3Packages.buildPythonApplication (finalAttrs: {
 
   dependencies = [
     python3Packages.pyyaml
+    python3Packages.tomlkit
   ];
 
   passthru.updateScript = nix-update-script { };
