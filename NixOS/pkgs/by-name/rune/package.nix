@@ -37,6 +37,8 @@ stdenv.mkDerivation (finalAttrs: {
     "dap"
     "lsp"
     "heapsim"
+    # What `rune --native` links executables with
+    (if stdenv.hostPlatform.isAarch64 then "native-runtime-aarch64" else "native-runtime")
   ];
 
   makeFlags = [
@@ -84,7 +86,7 @@ stdenv.mkDerivation (finalAttrs: {
 
     # The wrappers find runevm and lib/rune beside themselves with dirname,
     # which is not on PATH at run time.
-    for w in rune rune-repl rune-dap rune-kernel runedoc runeopt runeffi; do
+    for w in rune rune-repl rune-dap rune-kernel runedoc runeffi; do
       substituteInPlace $out/bin/$w --replace-fail 'd=$(dirname "$0")' "d=$out/bin"
     done
   ''
@@ -101,6 +103,11 @@ stdenv.mkDerivation (finalAttrs: {
 
   nativeInstallCheckInputs = [ versionCheckHook ];
   doInstallCheck = true;
+  postInstallCheck = ''
+    echo 'val () = print "native ok\n"' > hello.sml
+    $out/bin/rune --native hello.sml -o hello
+    [ "$(./hello)" = "native ok" ]
+  '';
 
   passthru.updateScript = nix-update-script { extraArgs = [ "--version=branch" ]; };
 
