@@ -15,17 +15,17 @@
 }:
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "litebox";
-  version = "0.1.0";
+  version = "0.2.0";
   __structuredAttrs = true;
 
   src = fetchFromGitHub {
     owner = "microsoft";
     repo = "litebox";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-O6uxFiKxV3ek9Z9U58QNgrLdWc7hAlb7gbxaOZPh6+U=";
+    hash = "sha256-jqBtFeSRcHl7UQ+LuDJi21EZ0W8lomiP6DPjZ/J8m5w=";
   };
 
-  cargoHash = "sha256-UtRxk7fKeqIUz1raRc+oERDNV/BR4muwTo4L8H5UJyY=";
+  cargoHash = "sha256-Qk06wonkZMBBvoZhPkXZJ95LPEsd3tFRXXTBEA21hsg=";
 
   patches = [
     # Nix store paths make /proc/self/maps larger than the fixed 8 KiB buffer
