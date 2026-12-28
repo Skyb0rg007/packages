@@ -3,6 +3,7 @@
   fetchFromGitHub,
   rustPlatform,
   pkg-config,
+  curl,
   openssl,
   nix-update-script,
   versionCheckHook,
@@ -28,15 +29,16 @@ rustPlatform.buildRustPackage (finalAttrs: {
   ];
 
   buildInputs = [
+    curl
     openssl
   ];
 
-  buildFlags = [
-    "--package=sh"
+  cargoBuildFlags = [
+    "--package=tpm2sh"
   ];
 
   postInstall = ''
-    installManPage man/man1/tpm2sh.1
+    installManPage packages/tpm2sh/man/man1/tpm2sh.1
   '';
 
   nativeInstallCheckInputs = [ versionCheckHook ];
@@ -51,7 +53,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     description = "CLI for accessing TPM 2.0 chips on Linux.";
     homepage = "https://github.com/jarkkojs/tpm2-library";
     mainProgram = "tpm2sh";
-    license = lib.licenses.gpl3Plus;
+    license = lib.licenses.gpl2Plus;
     maintainers = [ lib.maintainers.skyesoss ];
     platforms = lib.platforms.linux;
   };
