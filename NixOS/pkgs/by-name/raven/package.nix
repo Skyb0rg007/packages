@@ -85,6 +85,12 @@ stdenv.mkDerivation (finalAttrs: {
     # Raven pins Ubuntu's build of the fonts; nixpkgs builds them from source
     substituteInPlace native/CMakeLists.txt \
       --replace-fail 'if(NOT ACTUAL_FONT_HASH STREQUAL FONT_HASH)' 'if(FALSE)'
+    # The ACM codecs have rules of their own, and Ninja rejects outputs with more than one rule
+    substituteInPlace native/CMakeLists.txt \
+      --replace-fail 'add_custom_command(OUTPUT ''${media_components}' \
+        'set(media_outputs ''${media_components})
+        list(REMOVE_ITEM media_outputs ''${acm_codecs})
+        add_custom_command(OUTPUT ''${media_outputs}'
   '';
 
   cmakeFlags =
