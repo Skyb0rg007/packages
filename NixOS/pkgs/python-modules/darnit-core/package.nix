@@ -17,14 +17,14 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "darnit-core";
-  version = "0.1.1";
+  version = "0.2.0";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "darnitdevorg";
     repo = "darnit";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-/K1ryC8fQU+yJDqzGWV0ckAoGOGSjMNXR4GnokJFnWs=";
+    hash = "sha256-zrh/0DLvedefnfdDn7mLyg2mIkctUEJrlmjmHjc1EyA=";
   };
 
   sourceRoot = "${finalAttrs.src.name}/packages/darnit";
