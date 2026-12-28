@@ -89,6 +89,13 @@ stdenv.mkDerivation (finalAttrs: {
     for w in rune rune-repl rune-dap rune-kernel runedoc runeffi; do
       substituteInPlace $out/bin/$w --replace-fail 'd=$(dirname "$0")' "d=$out/bin"
     done
+
+    # `rune --native` writes executables itself, from this table and without
+    # a run path: give it the loader and the libraries by their store paths.
+    find $out/lib/rune/runtime -name native-link.txt -exec sed -i \
+      -e 's|^interp .*|interp ${stdenv.cc.bintools.dynamicLinker}|' \
+      -e 's|\<libgmp\.so\.[0-9]*|${lib.getLib gmp}/lib/&|' \
+      -e 's|\<libffi\.so\.[0-9]*|${lib.getLib libffi}/lib/&|' {} +
   ''
   + lib.optionalString withSdl ''
     for set in lib/ffi/sdl/generated/native/sets/*; do
