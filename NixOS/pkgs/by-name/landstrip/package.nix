@@ -1,6 +1,7 @@
 {
   lib,
   fetchFromGitHub,
+  jq,
   nix-update-script,
   rustPlatform,
   versionCheckHook,
@@ -19,6 +20,11 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   cargoHash = "sha256-HIbAso5rUJYvGRRvWrfSGo/xbiN1bnLgLM7cUh6qVDs=";
 
+  postPatch = ''
+    patchShebangs scripts/landstrip-executable.sh
+  '';
+
+  nativeBuildInputs = [ jq ];
   nativeInstallCheckInputs = [ versionCheckHook ];
 
   doCheck = false; # Requires permissions
@@ -27,11 +33,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   # Upstream's install target also runs `cargo build --release`
   dontBuild = true;
   dontCargoInstall = true;
-  makeFlags = [
-    "-C"
-    "packages/landstrip"
-    "PREFIX=${placeholder "out"}"
-  ];
+  makeFlags = [ "PREFIX=${placeholder "out"}" ];
   preInstall = ''
     export CARGO_BUILD_JOBS=$NIX_BUILD_CORES
   '';
@@ -44,7 +46,10 @@ rustPlatform.buildRustPackage (finalAttrs: {
     changelog = "https://github.com/landstrip/landstrip/releases/tag/${finalAttrs.src.tag}";
     mainProgram = "landstrip";
     maintainers = [ lib.maintainers.skyesoss ];
-    license = lib.licenses.lgpl21Plus;
+    license = lib.licenses.AND [
+      lib.licenses.lgpl21Plus
+      lib.licenses.asl20 # Varlink interfaces
+    ];
     platforms = lib.platforms.linux ++ lib.platforms.darwin ++ lib.platforms.windows;
   };
 })
