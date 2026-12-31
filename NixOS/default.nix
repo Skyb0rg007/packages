@@ -27,11 +27,43 @@ let
     interp:
     interp.override {
       packageOverrides =
-        pself: _:
+        pself: psuper:
         lib.filesystem.packagesFromDirectoryRecursive {
           callPackage = pself.callPackage;
           directory = ./pkgs/python-modules;
+        }
+        // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin (darwinPythonFixes pself psuper);
+    };
+
+  # geos and microsoft-gsl fail their own tests with clang 23 on Darwin: geos
+  # in unit-geom-Envelope, microsoft-gsl by building its tests with -Werror.
+  # TODO: drop once fixed in nixpkgs.
+  darwinPythonFixes =
+    pself: psuper:
+    let
+      skipCheck = drv: drv.overrideAttrs { doCheck = false; };
+      microsoft-gsl = skipCheck pkgs.microsoft-gsl;
+    in
+    {
+      shapely = psuper.shapely.override { geos = skipCheck pkgs.geos; };
+      onnxruntime = psuper.onnxruntime.override {
+        onnxruntime = pkgs.onnxruntime.override {
+          inherit microsoft-gsl;
+          python3Packages = pself;
+          pythonSupport = true;
         };
+      };
+      # visidata otherwise brings in the stock shapely.
+      frictionless = psuper.frictionless.override {
+        visidata = pkgs.visidata.override { python3Packages = pself; };
+      };
+      sherpa-onnx = psuper.sherpa-onnx.override {
+        sherpa-onnx = pkgs.sherpa-onnx.override {
+          python3Packages = pself;
+          pythonSupport = true;
+          onnxruntime = pkgs.onnxruntime.override { inherit microsoft-gsl; };
+        };
+      };
     };
 
   python3 = pythonOverride pkgs.python3;
