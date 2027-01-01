@@ -189,6 +189,10 @@
           machine.succeed(f"test -e /etc/systemd/user/{unit}")
           machine.succeed(f"test -e /etc/systemd/user/default.target.wants/{unit}")
 
+    with subtest("systemd understands every setting of the units"):
+      machine.wait_for_unit("user@1000.service")
+      machine.fail("journalctl -b --no-pager | grep -E 'credentialsd.*Unknown key'")
+
     with subtest("D-Bus activation files are installed"):
       for service in [
           "xyz.iinuwa.credentialsd.Credentials.service",
@@ -211,6 +215,15 @@
             "su - alice -c "
             f"'XDG_RUNTIME_DIR=/run/user/1000 {command}'"
         )
+
+    with subtest("the UI service can write to dconf's runtime directory"):
+      machine.wait_until_succeeds(
+          alice("systemctl --user is-active xyz.iinuwa.credentialsd.UiControl.service"), timeout=60
+      )
+      pid = machine.succeed(
+          alice("systemctl --user show -P MainPID xyz.iinuwa.credentialsd.UiControl.service")
+      ).strip()
+      machine.succeed(f"grep -E ' /run/user/1000/dconf rw' /proc/{pid}/mountinfo")
 
     with subtest("the portal exposes the Credential interface in a user session"):
       machine.wait_for_unit("user@1000.service")
