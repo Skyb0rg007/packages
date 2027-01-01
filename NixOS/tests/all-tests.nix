@@ -96,4 +96,10 @@
       inherit (packages) exec0;
     };
   };
+  landstrip = pkgs.testers.runNixOSTest {
+    imports = [ ./landstrip.nix ];
+    _module.args = {
+      inherit (packages) landstrip;
+    };
+  };
 }
