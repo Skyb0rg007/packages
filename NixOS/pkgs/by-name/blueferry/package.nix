@@ -130,6 +130,7 @@ python3Packages.buildPythonPackage (finalAttrs: {
 
   nativeCheckInputs = [
     dbus
+    tzdata
     writableTmpDirAsHomeHook
   ];
   # See TESTING.md
@@ -156,7 +157,7 @@ python3Packages.buildPythonPackage (finalAttrs: {
     ''
       runHook preCheck
 
-      export QT_QPA_PLATFORM=offscreen TZDIR=${tzdata}/share/zoneinfo
+      export QT_QPA_PLATFORM=offscreen
       dbus-run-session --config-file=tests/dbus-test.conf -- sh -c '
         export BLUEFERRY_TEST_DBUS_ADDRESS="$DBUS_SESSION_BUS_ADDRESS"
         export DBUS_SYSTEM_BUS_ADDRESS="$DBUS_SESSION_BUS_ADDRESS"
