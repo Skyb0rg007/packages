@@ -77,4 +77,11 @@
       inherit (packages) debspawn;
     };
   };
+  tcl-syslog = pkgs.testers.runNixOSTest {
+    imports = [ ./tcl-syslog.nix ];
+    _module.args = {
+      inherit (pkgs) tcl9Packages;
+      inherit (packages.tcl9Packages) tcl-syslog;
+    };
+  };
 }
