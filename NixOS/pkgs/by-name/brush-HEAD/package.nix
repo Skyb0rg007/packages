@@ -32,7 +32,13 @@ rustPlatform.buildRustPackage (finalAttrs: {
       --replace-fail PATH=/bin:/usr/bin PATH=${coreutils}/bin
   '';
 
-  nativeCheckInputs = [ procps ];
+  nativeCheckInputs = [
+    procps
+    tzdata
+  ];
+  # The setup hook of tzdata, which sets TZDIR, only runs when there is a
+  # dependency for the host platform
+  checkInputs = [ tzdata ];
   # The workspace's only default member is brush-shell
   cargoTestFlags = [
     "--workspace"
@@ -42,9 +48,6 @@ rustPlatform.buildRustPackage (finalAttrs: {
     # Expects $out to be unset
     "--skip=exec_runs_only_the_program_it_resolved"
   ];
-  preCheck = ''
-    export TZDIR=${tzdata}/share/zoneinfo
-  '';
 
   passthru.updateScript = nix-update-script {
     extraArgs = [
