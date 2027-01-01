@@ -11,6 +11,7 @@
   nodejs,
   electron_44,
   ffmpeg,
+  gitMinimal,
   ctranslate2,
   python3,
   nix-update-script,
@@ -152,12 +153,6 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       exit 1
     fi
 
-    for f in electron/src/main/*.ts; do
-      case "$f" in *.test.ts) continue ;; esac
-      substituteInPlace "$f" \
-        --replace-quiet process.resourcesPath "'$out/share/voice-studio'"
-    done
-
     # pyannote.audio 4 renamed use_auth_token.
     substituteInPlace backend/services/model_manager.py \
       --replace-fail 'Pipeline.from_pretrained(config_path, use_auth_token=hf_token)' \
@@ -196,6 +191,13 @@ stdenvNoCC.mkDerivation (finalAttrs: {
 
   buildPhase = ''
     runHook preBuild
+
+    # Not in postPatch, since the frontend tests set process.resourcesPath
+    for f in electron/src/main/*.ts; do
+      case "$f" in *.test.ts) continue ;; esac
+      substituteInPlace "$f" \
+        --replace-quiet process.resourcesPath "'$out/share/voice-studio'"
+    done
 
     pushd electron
     bun run build
@@ -272,6 +274,30 @@ stdenvNoCC.mkDerivation (finalAttrs: {
 
   passthru = {
     inherit pythonEnv;
+
+    # Too slow for the normal build. See .github/workflows/ci.yml.
+    tests = {
+      frontend = finalAttrs.finalPackage.overrideAttrs (prevAttrs: {
+        name = "${finalAttrs.pname}-frontend-tests-${finalAttrs.version}";
+        nativeBuildInputs = prevAttrs.nativeBuildInputs ++ [ gitMinimal ];
+        dontBuild = true;
+        doCheck = true;
+        checkPhase = ''
+          runHook preCheck
+
+          export HOME=$TMPDIR
+          # The electron module looks for its binary when imported
+          export ELECTRON_OVERRIDE_DIST_PATH=${electron}/bin
+          export VITEST_MAX_WORKERS=$NIX_BUILD_CORES
+          bun run test
+          bun run test:frontend
+
+          runHook postCheck
+        '';
+        installPhase = "touch $out";
+        dontFixup = true;
+      });
+    };
 
     updateScript = nix-update-script {
       extraArgs = [
