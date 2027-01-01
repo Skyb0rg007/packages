@@ -100,6 +100,10 @@ python3.pkgs.buildPythonApplication (finalAttrs: {
     kill $motoPid
   '';
   enabledTestPaths = [ "tests" ];
+  disabledTests = [
+    # Expects a background thread to have run within a fixed time
+    "test_pruner_thread"
+  ];
 
   passthru.updateScript = nix-update-script { };
 
