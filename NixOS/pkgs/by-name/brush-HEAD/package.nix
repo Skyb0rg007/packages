@@ -3,7 +3,10 @@
   rustPlatform,
   fetchFromGitHub,
   nix-update-script,
+  coreutils,
+  procps,
   rustc,
+  tzdata,
 }:
 
 rustPlatform.buildRustPackage (finalAttrs: {
@@ -23,6 +26,24 @@ rustPlatform.buildRustPackage (finalAttrs: {
   postPatch = ''
     rm brush-shell/tests/compat_tests.rs
     sed -i -e '/^\[\[test\]\]$/{N;/name = "brush-compat-tests"/{N;N;N;d}}' brush-shell/Cargo.toml
+    substituteInPlace brush-core/tests/cancellation_tests.rs \
+      --replace-fail /bin/ ${coreutils}/bin/
+    substituteInPlace brush-core/tests/kill_on_drop_tests.rs \
+      --replace-fail PATH=/bin:/usr/bin PATH=${coreutils}/bin
+  '';
+
+  nativeCheckInputs = [ procps ];
+  # The workspace's only default member is brush-shell
+  cargoTestFlags = [
+    "--workspace"
+    "--no-fail-fast"
+  ];
+  checkFlags = [
+    # Expects $out to be unset
+    "--skip=exec_runs_only_the_program_it_resolved"
+  ];
+  preCheck = ''
+    export TZDIR=${tzdata}/share/zoneinfo
   '';
 
   passthru.updateScript = nix-update-script {
