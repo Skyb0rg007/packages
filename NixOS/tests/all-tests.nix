@@ -71,4 +71,10 @@
       inherit (packages) libpathrs;
     };
   };
+  debspawn = pkgs.testers.runNixOSTest {
+    imports = [ ./debspawn.nix ];
+    _module.args = {
+      inherit (packages) debspawn;
+    };
+  };
 }
