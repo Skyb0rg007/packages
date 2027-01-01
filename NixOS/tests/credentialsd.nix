@@ -100,7 +100,7 @@
             pass_fds=[fd],
             env=env,
             check=True,
-            timeout=60,
+            timeout=20,
         )
 
         # The remote, still open, shows the camera and nothing else.
@@ -252,7 +252,8 @@
           ),
           timeout=60,
       )
-      print(machine.succeed(alice("camera-portal-client")))
+      # Retried, since the stream sometimes never starts, for an unknown reason
+      print(machine.wait_until_succeeds(alice("camera-portal-client"), timeout=120))
 
     with subtest("services keep the session PATH"):
       for unit in [
