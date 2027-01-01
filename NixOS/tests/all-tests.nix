@@ -84,4 +84,10 @@
       inherit (packages.tcl9Packages) tcl-syslog;
     };
   };
+  ublksrv-upstream = pkgs.testers.runNixOSTest {
+    imports = [ ./ublksrv-upstream.nix ];
+    _module.args = {
+      inherit (packages) ublksrv;
+    };
+  };
 }
