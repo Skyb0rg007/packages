@@ -65,4 +65,10 @@
       };
     };
   };
+  libpathrs = pkgs.testers.runNixOSTest {
+    imports = [ ./libpathrs.nix ];
+    _module.args = {
+      inherit (packages) libpathrs;
+    };
+  };
 }
