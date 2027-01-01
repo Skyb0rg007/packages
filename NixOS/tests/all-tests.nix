@@ -90,4 +90,10 @@
       inherit (packages) ublksrv;
     };
   };
+  exec0 = pkgs.testers.runNixOSTest {
+    imports = [ ./exec0.nix ];
+    _module.args = {
+      inherit (packages) exec0;
+    };
+  };
 }
