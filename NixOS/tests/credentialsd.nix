@@ -130,6 +130,15 @@
       };
 
       services.pipewire = {
+        # The fake camera below runs its timer on the main loop but recycles its
+        # buffers on the data loop. That race can stop the stream for good, and
+        # PipeWire aborts on exit. The patch moves the timer to the data loop.
+        package = pkgs.pipewire.overrideAttrs (old: {
+          patches = (old.patches or [ ]) ++ [ ./pipewire-videotestsrc-data-loop.patch ];
+          # Only the fake camera changes, and this is only used here
+          doCheck = false;
+          doInstallCheck = false;
+        });
         enable = true;
         # A camera for the camera portal to hand out.
         extraConfig.pipewire."90-test-camera"."context.objects" = [
@@ -252,8 +261,7 @@
           ),
           timeout=60,
       )
-      # Retried, since the stream sometimes never starts, for an unknown reason
-      print(machine.wait_until_succeeds(alice("camera-portal-client"), timeout=120))
+      print(machine.succeed(alice("camera-portal-client")))
 
     with subtest("services keep the session PATH"):
       for unit in [
