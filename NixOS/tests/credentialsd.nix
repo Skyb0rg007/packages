@@ -130,11 +130,47 @@
       };
 
       services.pipewire = {
-        # The fake camera below runs its timer on the main loop but recycles its
-        # buffers on the data loop. That race can stop the stream for good, and
-        # PipeWire aborts on exit. The patch moves the timer to the data loop.
+        # In PipeWire 1.6.12, the fake camera below sometimes stops for good, and
+        # PipeWire aborts on exit. Both are fixed upstream.
+        # TODO: remove once nixpkgs has a PipeWire release with the fixes
         package = pkgs.pipewire.overrideAttrs (old: {
-          patches = (old.patches or [ ]) ++ [ ./pipewire-videotestsrc-data-loop.patch ];
+          patches =
+            (old.patches or [ ])
+            ++
+              map
+                (
+                  { rev, hash }:
+                  pkgs.fetchpatch2 {
+                    url = "https://gitlab.freedesktop.org/pipewire/pipewire/-/commit/${rev}.patch";
+                    includes = [ "spa/plugins/videotestsrc/videotestsrc.c" ];
+                    inherit hash;
+                  }
+                )
+                [
+                  # Cleanups that the fixes need to apply
+                  {
+                    rev = "29b221671fd161546d82f66622740825ded406a7";
+                    hash = "sha256-Y57Dv6yK/WV/oWU0cXI+Pc9+Y5Cu2Pp+chfrr4N+tM8=";
+                  }
+                  {
+                    rev = "00b4717c6e55747e5a6c0ee4ab4cba61e8c6b898";
+                    hash = "sha256-k0YrxkvyynnI58BnFcTGQ/YlVdctTNa9FlWqgLX8EqY=";
+                  }
+                  {
+                    rev = "7f4baba41c789364705ba0951bfc594fdeddcab0";
+                    hash = "sha256-fIYO10V4IvnkZImdw8rl9Nkc+oNedw9NAVb4aAIRbFQ=";
+                  }
+                  # recycle when triggered: fixes the hang
+                  {
+                    rev = "735932cf7e40f8f042887942d7bd2e17a0415de5";
+                    hash = "sha256-bhfHhXReXBLu7Ix+54XH07yfcJ+O5asxxaeRWVbVSHQ=";
+                  }
+                  # destroy the timer through its owning loop: fixes the abort
+                  {
+                    rev = "0cb09a070b7ff5655a23f7222da8948dae16cf9b";
+                    hash = "sha256-H5Jc95PtPeM3uXDQYiB4QOTthqubSJeXFE446upwE0k=";
+                  }
+                ];
           # Only the fake camera changes, and this is only used here
           doCheck = false;
           doInstallCheck = false;
